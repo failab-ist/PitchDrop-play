@@ -3854,7 +3854,7 @@ function turned(R,Y,e=2,seg=20){let g=new cr(.5,seg,R.length-1),q=g.attributes.p
 q.setXYZ(k,c*f*.5*R[r],.5*Y[r],z*f*.5*R[r]);r===0||r===n-1?N.setXYZ(k,0,r?-1:1,0):N.setXYZ(k,nx/l*dy/w,dr/w,nz/l*dy/w)}return g}
 const discGeo=()=>turned([0,.84,.95,1,1,1,.95,.84,0],[1,1,.97,.88,0,-.88,-.97,-1,-1]),
 // 4 chest tapering to the waist, 5 round belly, 6 calf or forearm, 7 shorts leg or sleeve, 8 boot, 9 hem, 10 half ball
-domeGeo=()=>{let R=[],Y=[];for(let k=0;k<10;k++)R.push(Math.sin(k/18*nn)),Y.push(Math.cos(k/18*nn));return turned(R,Y,2,44)},
+domeGeo=()=>{let R=[],Y=[];for(let k=0;k<10;k++)R.push(Math.sin(k/18*nn)),Y.push(Math.cos(k/18*nn));return turned([...R,1,0],[...Y,0,0],2,44)},
 bodyGeo=()=>[turned([0,.4,.72,.93,1,.99,.93,.85,.8,.8,.83,.8,0],[1,.99,.92,.76,.54,.28,0,-.3,-.58,-.8,-.93,-1,-1],3),
 turned([0,.4,.66,.82,.9,.96,1,1,.96,.88,.84,0],[1,.99,.92,.78,.56,.28,-.06,-.4,-.7,-.92,-1,-1],2.7),
 turned([0,.62,.86,.98,1,.93,.78,.64,.58,.6,0],[1,.97,.86,.62,.34,.04,-.3,-.6,-.84,-1,-1]),
