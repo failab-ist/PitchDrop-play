@@ -4100,7 +4100,7 @@ function show(){
   }
   c.drawImage(engine.render(poses),0,0);c.restore();return
  }
- c.fillStyle='#ffc94a';c.fillRect(0,0,1200,790);c.fillStyle='#ffd873';for(let j=0;j<24;j+=2){const a=j*Math.PI/12;c.beginPath();c.moveTo(300,430);c.lineTo(300+1400*Math.cos(a),430+1400*Math.sin(a));c.lineTo(300+1400*Math.cos(a+Math.PI/12),430+1400*Math.sin(a+Math.PI/12));c.fill()}
+ c.fillStyle='#ffc94a';c.fillRect(0,0,1200,790);c.fillStyle='#ffd873';for(let x=-370;x<1200;x+=200){c.beginPath();c.moveTo(x,790);c.lineTo(x+370,0);c.lineTo(x+470,0);c.lineTo(x+100,790);c.fill()}
  c.fillStyle='#238656';c.fillRect(0,610,1200,180);c.fillStyle='#2aa263';for(let j=0;j<1200;j+=240)c.fillRect(j,610,120,180)
  let list=[]
  function add(team,deg,x,y,k,z){
