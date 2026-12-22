@@ -4800,7 +4800,7 @@ const popups={
  },
  settings(){
   const seg=(key,names)=>'<div class="seg" role="group">'+names.map((s,j)=>'<button data-id="'+key+j+'" aria-pressed="'+(settings[key]===j)+'">'+s+'</button>').join('')+'</div>'
-  return ['설정','#5d7086','<div class="acts">'+btn('audio',sound?'소리 켜짐':'소리 꺼짐',sound?'green':'steel')+(navigator.vibrate&&matchMedia('(pointer:coarse)').matches?btn('buzz',profile.noBuzz?'진동 꺼짐':'진동 켜짐',profile.noBuzz?'steel':'green'):'')+'</div><h3>그래픽</h3><div class="seg" role="group">'+['자동','하급','중급','상급'].map((s,j)=>'<button data-id="gfx'+j+'" aria-pressed="'+(profile.gfx===j)+'">'+s+'</button>').join('')+'</div><p>'+(profile.gfx?['이펙트와 날씨를 줄이고 덜 선명하게 그립니다. 느리거나 뜨거워지는 폰에 맞습니다.','선명하게 그리고 이펙트를 조금 줄입니다.','가장 선명하고 이펙트가 가장 많습니다.'][profile.gfx-1]:'기기에 맞춥니다. 경기가 끊기면 한 단계 내립니다. 지금은 '+['하급','중급','상급'][gfxAuto-1]+'입니다.')+'</p><canvas id="venuePhoto" width="840" height="452"></canvas><h3>구장</h3>'+seg('ground',grounds)+'<h3>날씨</h3>'+seg('sky',weathers)+'<h3>카메라</h3>'+seg('view',views)+'<p>월드 투어는 경기마다 구장과 날씨가 정해져 있습니다.</p><p class="keys">키보드는 1에서 4 카드, 화살표와 엔터 배치, Q 지시, 스페이스 슈퍼, Esc 멈춤입니다.</p>'+(dev?'':'<h3>기록</h3><div class="acts">'+btn('saveOut','파일로 저장','steel')+btn('saveIn','불러오기','steel')+'</div>')+'<details'+(dev?' open':'')+'><summary>개발자 모드</summary><p>빌드 9069c1</p><p>기록을 복사해 시험합니다. 끝내면 원래 기록으로 돌아갑니다.</p>'+btn('studio','선수 스튜디오','steel')+btn('switchDev',dev?'시험 끝내기':'시험 시작','steel')+(dev?'<div class="acts">'+[['fund','코인 +3000'],['shards','공용 +500'],['boxes','박 +3'],['unlock','모두 열기'],['level1','레벨 1'],['level3','레벨 3'],['level5','레벨 5']].map(([i,s])=>btn(i,s,'steel')).join('')+'</div>':'')+'</details>']
+  return ['설정','#5d7086','<div class="acts">'+btn('audio',sound?'소리 켜짐':'소리 꺼짐',sound?'green':'steel')+(navigator.vibrate&&matchMedia('(pointer:coarse)').matches?btn('buzz',profile.noBuzz?'진동 꺼짐':'진동 켜짐',profile.noBuzz?'steel':'green'):'')+'</div><h3>그래픽</h3><div class="seg" role="group">'+['자동','하급','중급','상급'].map((s,j)=>'<button data-id="gfx'+j+'" aria-pressed="'+(profile.gfx===j)+'">'+s+'</button>').join('')+'</div><p>'+(profile.gfx?['이펙트와 날씨를 줄이고 덜 선명하게 그립니다. 느리거나 뜨거워지는 폰에 맞습니다.','선명하게 그리고 이펙트를 조금 줄입니다.','가장 선명하고 이펙트가 가장 많습니다.'][profile.gfx-1]:'기기에 맞춥니다. 경기가 끊기면 한 단계 내립니다. 지금은 '+['하급','중급','상급'][gfxAuto-1]+'입니다.')+'</p><canvas id="venuePhoto" width="840" height="452"></canvas><h3>구장</h3>'+seg('ground',grounds)+'<h3>날씨</h3>'+seg('sky',weathers)+'<h3>카메라</h3>'+seg('view',views)+'<p>월드 투어는 경기마다 구장과 날씨가 정해져 있습니다.</p><p class="keys">키보드는 1에서 4 카드, 화살표와 엔터 배치, Q 지시, 스페이스 슈퍼, Esc 멈춤입니다.</p>'+(dev?'':'<h3>기록</h3><div class="acts">'+btn('saveOut','파일로 저장','steel')+btn('saveIn','불러오기','steel')+'</div>')+'<details'+(dev?' open':'')+'><summary>개발자 모드</summary><p>빌드 39695b</p><p>기록을 복사해 시험합니다. 끝내면 원래 기록으로 돌아갑니다.</p>'+btn('studio','선수 스튜디오','steel')+btn('switchDev',dev?'시험 끝내기':'시험 시작','steel')+(dev?'<div class="acts">'+[['fund','코인 +3000'],['shards','공용 +500'],['boxes','박 +3'],['unlock','모두 열기'],['level1','레벨 1'],['level3','레벨 3'],['level5','레벨 5']].map(([i,s])=>btn(i,s,'steel')).join('')+'</div>':'')+'</details>']
  }
 }
 // First days: the coach names the next thing to do and a ring marks where. What to say follows from the save, so quitting halfway loses nothing.
@@ -5060,7 +5060,7 @@ function superTime(s){
 const superReady=s=>teams[s].manager!==2||B.owner?.s===s&&!B.owner.gk
 function charge(s){
  const a=teams[s],m=a.manager;if(a.heat<100||mode!=='play'||!superReady(s))return false
- a.heat=0;cue('hyper',s?.7:1);cutin={s,m};slow=Math.max(slow,700);punch=.05;shake=Math.max(shake,8);buzz([20,30,60]);vfx('wave',12,20,{c:C[s],s})
+ a.heat=0;cue('hyper',s?.7:1);cutin={s,m};punch=.05;shake=Math.max(shake,8);buzz([20,30,60]);vfx('wave',12,20,{c:C[s],s})
  if(m===1){a.e=Math.min(16320,a.e+2*1632);for(const p of field(s))p.linkAt=t;vfx('link',12,20,{s})}
  else if(m===2){const o=B.owner,q=longTarget(s,o),live=P.includes(q),y=cl(q.y+dir(s)*2,3,37);for(const p of field(1-s))if(Math.hypot(p.x-q.x,p.y-y)<5)p.stun=Math.max(p.stun,t+130);{const air=Math.round(60*Math.hypot(o.x-q.x,o.y-y)/17);vfx('mark',q.x,y,{life:air/60});vfx('crater',q.x,y,{w:frame+6+air})}kick(o,q.x,y,17,'long',live?q:undefined);if(live)Object.assign(B,{target:q,toX:q.x,toY:y,called:true})}
  else if(m===3)for(const p of field(1-s)){p.stun=Math.max(p.stun,t+120);vfx('ring',p.x,p.y,{c:white,r:36,life:20})}
@@ -5091,7 +5091,7 @@ function defend(p,block){
  if(a.call>t&&!a.paid){a.paid=true;refund(p,1);effect({x:p.x,y:p.y-3},'지시 성공! 에너지 +1','#fff970')}
  if(p.s)pin(1,2)
  addHeat(p.s,block?21:16)
- if(!block&&p.k!==2)contact('',2,p.k===15&&p.action==='slide'?'slide':'tackle')
+ if(!block&&p.k!==2)contact('',2,p.k===15&&p.action==='slide'?'slide':'tackle',B,p.s)
  if(block){
   p.log.stops++;contact('',3,'block')
   if(p.k===7){
@@ -5737,7 +5737,7 @@ function take(p){
  if(loser&&loser.s!==p.s&&!loser.gk){
    p.log.tackles++;defend(p,false)
    const heavy=p.k===2&&p.action==='slide'&&p.rush>t
-   if(heavy){const instant=p.dropSlide;loser.stun=Math.max(loser.stun,t+(instant?60:28));contact('',3,'slide');effect(p,instant?'태클! 에너지 +0.5':'슬라이딩','#ffe2a3',39,46);burst(p.x,p.y,'#cb8846',22);if(instant&&!p.rebate){refund(p,.5);p.rebate=true}}
+   if(heavy){const instant=p.dropSlide;loser.stun=Math.max(loser.stun,t+(instant?60:28));contact('',3,'slide',B,p.s);effect(p,instant?'태클! 에너지 +0.5':'슬라이딩','#ffe2a3',39,46);burst(p.x,p.y,'#cb8846',22);if(instant&&!p.rebate){refund(p,.5);p.rebate=true}}
    pushAway(p,loser,heavy?2.3:teams[p.s].call>t?1.25:.42)
    loser.hit=t;loser.recover=t+43;loser.cd=Math.max(loser.cd,t+43);loser.pass=0
    loser.out=loser.x<p.x?-1:1
@@ -7421,7 +7421,7 @@ let aspect=1;function draw(){aspect=1;layout()
  c.save();c.scale(1,pitchZoom);c.translate(0,-pitchTop)
  // Effects last as long on a 120 Hz phone as on a 60 Hz one.
  const drawNow=performance.now(),step=Math.min(3,(drawNow-drawnAt)*.06);drawnAt=drawNow
- // Between two ticks the picture is blended, so slow motion stays smooth.
+ // Between two ticks the picture is blended, so a held card slows the match smoothly.
  const liveSample=goalNow?goalSample():recording.length&&mode!=='kick'?sample(recording,Math.max(0,recording.length-7+(mode==='play'?acc*.06:0))):{actors:P,ball:B,t}
  if(mode==='play')feel(liveSample);else if(mode==='pause')crowdLevel(0);else{crowdLevel(goalNow?.05:0);falls=[]}
  c.save();c.beginPath();c.rect(0,55,480,592);c.clip()
@@ -7820,29 +7820,24 @@ function paintBak(){
 const regions=['스쿨야드 리그','골목길 거친 녀석들','챔피언스 컵']
 // Feel: how long a hit, a drop, a chance and a goal last, and what they look and sound like.
 // Pictures, sound and wall time only. No rule reads anything in this file.
-let halt=0,slow=0,punch=0,chanceAt=-9999,wasShot=false,crowd=null,cutin=null,combo={n:0,at:-999},orbs=[],falls=[],superPop=-99,energyPop=-99,nopeAt=-9999
+let halt=0,punch=0,wasShot=false,crowd=null,cutin=null,combo={n:0,at:-999},orbs=[],falls=[],superPop=-99,energyPop=-99,nopeAt=-9999
 const slots=[0,1,2,3].map(()=>({k:-1,at:0,pop:-9999,nope:-9999,up:0,lit:1,ready:true}))
 const IMPACT=18,goalOn=()=>!!movie&&!movie.manual&&movie.hold>0,goalAge=()=>movie.len-movie.hold-IMPACT
 const buzz=n=>{if(!profile.noBuzz&&!watch)navigator.vibrate?.(n)}
-function resetFeel(){halt=slow=punch=0;wasShot=false;cutin=null;combo={n:0,at:-999};orbs=[];falls=[];led=null;resetVfx()}
-// Real milliseconds in, match milliseconds out: a hit stops the picture, a shot or a super slows it, a held card slows it for at most 2.5 s.
+function resetFeel(){halt=punch=0;wasShot=false;cutin=null;combo={n:0,at:-999};orbs=[];falls=[];led=null;resetVfx()}
+// Real milliseconds in, match milliseconds out: a big moment stops the picture for a blink. Only a held card slows it, for at most 2.5 s.
 let aimLeft=0
 function pace(ms){
  if(mode==='pause')return ms
  const stop=Math.min(halt,ms);halt-=stop;ms-=stop
- let rate=1
- if(slow>0){slow-=ms;rate=.35}
  if(selected<0||mode!=='play'||watch)aimLeft=2500
- else if(aimLeft>0){aimLeft-=ms;rate=Math.min(rate,.4)}
- return ms*rate
+ else if(aimLeft>0){aimLeft-=ms;return ms*.4}
+ return ms
 }
 // Once per drawn frame, on the picture the player sees.
 function feel(snap){
- const b=snap.ball,near=Math.min(b.y,40-b.y),now=performance.now()
- if(b.shot&&!wasShot&&Math.hypot(b.x-12,b.y-(b.vy>0?40:0))<19){
-  punch=Math.max(punch,.022)
-  if(now-chanceAt>5000){chanceAt=now;slow=Math.max(slow,420)}
- }
+ const b=snap.ball,near=Math.min(b.y,40-b.y)
+ if(b.shot&&!wasShot&&Math.hypot(b.x-12,b.y-(b.vy>0?40:0))<19)punch=Math.max(punch,.022)
  wasShot=b.shot
  for(const q of queue)if(!q.seen){q.seen=true;falls.push({...q,from:snap.t})}
  falls=mode==='play'?falls.filter(f=>f.at>snap.t):[]
@@ -7979,8 +7974,9 @@ function effect(p,label,color=LOOK.sun,life=40,r=26){
  if(effects.length>32)effects.shift()
 }
 const contacts=[]
-function contact(type,weight=0,accent='',where=B){
- contacts.push({at:t,type,weight,accent,x:where.x,y:where.y,z:B.z,vx:B.vx||0,vy:B.vy||0,special:B.special,s:where.s,land:where!==B})
+// tackler is the side that won the ball in a tackle.
+function contact(type,weight=0,accent='',where=B,tackler=-1){
+ contacts.push({at:t,type,weight,accent,x:where.x,y:where.y,z:B.z,vx:B.vx||0,vy:B.vy||0,special:B.special,s:where.s,land:where!==B,tackler})
  if(contacts.length>60)contacts.shift()
 }
 function syncContacts(at){
@@ -7992,7 +7988,9 @@ function syncContacts(at){
   if(mode==='play')spark(hit)
   if(hit.weight&&mode==='play'){
    shake=Math.max(shake,hit.weight*1.5)
-   if(hit.weight>1){halt=Math.max(halt,hit.weight*30);buzz(hit.weight*7)}
+   if(hit.weight>1)buzz(hit.weight*7)
+   // Saves, the post and tackles we win. Anything more often than that breaks up the play.
+   if(hit.type==='save'||hit.accent==='post'||hit.tackler===0||watch&&hit.tackler===1)halt=Math.max(halt,hit.weight*30)
   }
  }
 }
@@ -8362,7 +8360,7 @@ function drawRing(x,y,r,w,col){
 }
 function paintVfx(lay){
  if(!lay){
-  const now=performance.now();vfxStep=mode==='pause'?0:Math.min(.05,(now-vfxAt)/1000)*(slow>0?.6:1);vfxAt=now
+  const now=performance.now();vfxStep=mode==='pause'?0:Math.min(.05,(now-vfxAt)/1000);vfxAt=now
   later=later.filter(q=>{if(q.w>frame||mode==='pause')return true;FX[q.kind](q,X(q.x,q.y),Y(q.y),depth(q.y));return false})
   for(const b of motes){
    b.age+=vfxStep;if(b.age<0)continue
