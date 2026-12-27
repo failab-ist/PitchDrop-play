@@ -5196,7 +5196,7 @@ const popups={
  },
  settings(){
   const seg=(key,names)=>'<div class="seg" role="group">'+names.map((s,j)=>'<button data-id="'+key+j+'" aria-pressed="'+(settings[key]===j)+'">'+s+'</button>').join('')+'</div>'
-  return ['설정','#5d7086','<div class="acts">'+btn('audio',sound?'소리 켜짐':'소리 꺼짐',sound?'green':'steel')+(navigator.vibrate&&matchMedia('(pointer:coarse)').matches?btn('buzz',profile.noBuzz?'진동 꺼짐':'진동 켜짐',profile.noBuzz?'steel':'green'):'')+'</div><h3>그래픽</h3><div class="seg" role="group">'+['자동','하급','중급','상급'].map((s,j)=>'<button data-id="gfx'+j+'" aria-pressed="'+(profile.gfx===j)+'">'+s+'</button>').join('')+'</div><canvas id="venuePhoto" width="840" height="452"></canvas><h3>구장</h3>'+seg('ground',grounds)+'<h3>날씨</h3>'+seg('sky',weathers)+'<h3>카메라</h3>'+seg('view',views)+'<p class="keys">1~4 카드 선택, 화살표와 엔터 배치, 스페이스 슈퍼, Esc 일시정지</p>'+(dev?'':'<h3>기록</h3><div class="acts">'+btn('saveOut','파일로 저장','steel')+btn('saveIn','불러오기','steel')+'</div>')+'<details'+(dev?' open':'')+'><summary>개발자 모드</summary><p>빌드 ee9da9</p><p>테스트 중 기록 저장 안 됨</p>'+btn('studio','선수 스튜디오','steel')+btn('switchDev',dev?'테스트 종료':'테스트 시작','steel')+(dev?'<div class="acts">'+[['fund','코인 +3000'],['shards','공용 +500'],['boxes','박 +3'],['unlock','모두 열기'],['level1','레벨 1'],['level3','레벨 3'],['level5','레벨 5']].map(([i,s])=>btn(i,s,'steel')).join('')+'</div>':'')+'</details>']
+  return ['설정','#5d7086','<div class="acts">'+btn('audio',sound?'소리 켜짐':'소리 꺼짐',sound?'green':'steel')+(navigator.vibrate&&matchMedia('(pointer:coarse)').matches?btn('buzz',profile.noBuzz?'진동 꺼짐':'진동 켜짐',profile.noBuzz?'steel':'green'):'')+'</div><h3>그래픽</h3><div class="seg" role="group">'+['자동','하급','중급','상급'].map((s,j)=>'<button data-id="gfx'+j+'" aria-pressed="'+(profile.gfx===j)+'">'+s+'</button>').join('')+'</div><canvas id="venuePhoto" width="840" height="452"></canvas><h3>구장</h3>'+seg('ground',grounds)+'<h3>날씨</h3>'+seg('sky',weathers)+'<h3>카메라</h3>'+seg('view',views)+'<p class="keys">1~4 카드 선택, 화살표와 엔터 배치, 스페이스 슈퍼, Esc 일시정지</p>'+(dev?'':'<h3>기록</h3><div class="acts">'+btn('saveOut','파일로 저장','steel')+btn('saveIn','불러오기','steel')+'</div>')+'<details'+(dev?' open':'')+'><summary>개발자 모드</summary><p>빌드 4a9d3b</p><p>테스트 중 기록 저장 안 됨</p>'+btn('studio','선수 스튜디오','steel')+btn('switchDev',dev?'테스트 종료':'테스트 시작','steel')+(dev?'<div class="acts">'+[['fund','코인 +3000'],['shards','공용 +500'],['boxes','박 +3'],['unlock','모두 열기'],['level1','레벨 1'],['level3','레벨 3'],['level5','레벨 5']].map(([i,s])=>btn(i,s,'steel')).join('')+'</div>':'')+'</details>']
  }
 }
 // First days: the coach names the next thing to do and a ring marks where. What to say follows from the save, so quitting halfway loses nothing.
@@ -5908,7 +5908,7 @@ function roles(p,mates,enemy,v){
  if(B.target!==p&&((k===13&&p.returnAt>t&&(o?o.s===s:!B.shot&&B.last?.s===s)))){
   move(p,12+(p.x<12?-1:1)*6,goal(s)-d*8,v*1.17);return true
  }
- if((k===7||k===11)&&a.g!==0&&o&&o.s!==s&&dist(p,o)>2&&p.id!==a.presser&&(a.g!==2||p.id===a.cover||p.id===a.screen)){
+ if((k===7||k===11)&&!p.slot?.out&&a.g!==0&&o&&o.s!==s&&dist(p,o)>2&&p.id!==a.presser&&(a.g!==2||p.id===a.cover||p.id===a.screen)){
   const depth=advance(s,B.y),h=cl(depth*(k===11?.48:.64),2.6,k===11?8:15)
   move(p,12+(B.x-12)*h/Math.max(4,depth),own(s)+d*h,v*1.19);return true
  }
@@ -6653,7 +6653,7 @@ function siege(s,group){
  const o=B.owner||!B.shot&&t-B.fly<90&&!(B.target?.stun>t||B.target?.recover>t)&&B.target;if(o?.s!==s||o.gk||advance(s,B.y)<20||!packed(s))return
  const foes=field(1-s),side=B.x<12?1:-1,taken=[o],men=group.filter(p=>p!==o&&p.k!==24&&p.id!==teams[s].runner&&!(p.stun>t||p.recover>t)&&!posted(p))
  const put=(p,x,h)=>{p.slot={x,y:own(s)+dir(s)*h,speed:1.15,pose:1};taken.push(p.slot)}
- const x=12+side*6.5,far=p=>Math.hypot(p.x-x,advance(s,p.y)-29)
+ const x=12+side*9,far=p=>Math.hypot(p.x-x,advance(s,p.y)-29)
  men.sort((p,q)=>roamOf(s,p.k)[1]-roamOf(s,q.k)[1]||p.id-q.id)
  if(men.length>1)put(men.shift(),12+(B.x-12)*.3,cl(advance(s,B.y)-5,21,25))
  men.sort((p,q)=>far(p)-far(q)||p.id-q.id);if(men.length)put(men.shift(),x,29)
@@ -6709,6 +6709,27 @@ function specialistShape(s,f){
    aim(p.roam.x,advance(s,p.roam.y),1.08,1)
   }
  }
+}
+// They come at us with the ball: whoever is neither at the ball nor in the way to goal goes out to a man who waits for a pass. He stands on the ball side of him, so there is room behind.
+// The one in the way to goal stays, and so do 자물쇠, 리베로 and the man up front.
+function stepOut(s,group){
+ const a=teams[s],o=B.owner||!B.shot&&t-B.fly<90&&B.target,b=advance(s,B.y)
+ if(o?.s!==1-s||o.gk||b<4||b>28)return
+ const men=group.filter(p=>p.id!==a.presser&&p.id!==a.cover&&p.id!==a.front&&p.k!==24&&p.k!==25&&!(p.stun>t||p.recover>t))
+ for(const q of field(1-s).filter(q=>q!==o&&!(q.stun>t)&&advance(s,q.y)<30).sort((l,r)=>advance(s,r.y)-advance(s,l.y)||l.id-r.id)){
+  const p=men.sort((l,r)=>dist(l,q)-dist(r,q)||l.id-r.id).shift();if(!p)return
+  const h=advance(s,q.y);p.slot={x:cl(q.x+(B.x-q.x)*.2,1,23),y:own(s)+dir(s)*(h+(b-h)*.3),speed:1.2,pose:1,out:true}
+ }
+}
+// Up to three are out and the ball is still at the back: the foremost of the others goes past it to where it can reach him. So whoever has given it away runs on, and the next pass goes forward.
+function runOn(s,group){
+ const o=B.owner||!B.shot&&t-B.fly<90&&!(B.target?.stun>t||B.target?.recover>t)&&B.target,men=field(s)
+ if(o?.s!==s||o.gk||men.length>3)return
+ const from=B.owner?B:{x:B.toX,y:B.toY},b=advance(s,from.y),foes=field(1-s)
+ const p=b<24&&group.filter(p=>p!==o&&p.id!==teams[s].runner&&!(p.stun>t||p.recover>t)&&(men.length<3||p.id!==(group.find(q=>q!==o&&isPivot(q.k))?.id??teams[s].anchor))).sort((p,q)=>advance(s,q.y)-advance(s,p.y)||p.id-q.id)[0];if(!p||p.post&&advance(s,p.post.y)>=b+3)return // put down further up, he waits there
+ let best
+ for(const x of [3,7.5,12,16.5,21])for(const up of [3,6,9]){const q={x,y:own(s)+dir(s)*(b+up)},v=Math.min(5,...foes.map(e=>dist(e,q)))+(safe(from,q,foes)?4:0)-.25*dist(p,q)-.4*Math.abs(dist(q,from)-8)+.25*up;if(!best||v>best.v)best={v,...q}}
+ p.slot={x:best.x,y:best.y,speed:1.15,pose:1,post:true}
 }
 // Nobody leaves the depths he plays in, except the man at the ball, the one in the way to goal and 자물쇠 behind his man. In defence only the forwards stay up, unless they were put down at the back.
 function keepZones(s,group){
@@ -6807,7 +6828,7 @@ function assignShape(s,f){
   if(!list.length)return
   const push=a.g===0?2:0
   const back=list.slice().sort((p,q)=>coverScore(p)-coverScore(q))[0]
-  // Somebody stays goal-side of the ball, also when only two are out, or whoever loses it is run past.
+  // Somebody stays goal-side of the ball, or whoever loses it is run past.
   if(back.id!==a.runner&&(!screened||list.length>1)){
    a.anchor=back.id
    const h=Math.max(Math.min(10,2+b*.4),b-10);slot(back,12+(x-12)*h/Math.max(b,h),h,1,0) // near enough for a pass back
@@ -6948,15 +6969,16 @@ function act(p,f,enemy){
     if(h>12||r==='DF')ty+=(p.originY+d*(r==='DF'?0:2.6)-ty)*bias*.74
   }
   // Whoever is neither at the ball nor in the way to goal leaves room round it: to the side, the pitch is seen from low down and men behind each other look like one heap.
-  if(p.id!==a.presser&&p.id!==a.cover&&p.id!==a.runner&&t-p.born>=60){
-   const w=6*Math.sqrt(Math.max(0,1-((ty-B.y)/9)**2)),side=Math.sign(p.x-B.x)||p.homeWing
+  if(!p.slot.out&&p.id!==a.presser&&p.id!==a.cover&&p.id!==a.runner&&t-p.born>=60){
+   const w=(o?.s===s?9.5:6)*Math.sqrt(Math.max(0,1-((ty-B.y)/9)**2)),side=Math.sign(p.x-B.x)||p.homeWing
    if(Math.abs(tx-B.x)<w){tx=B.x+side*w;if(tx<1||tx>23)tx=B.x-side*w}
   }
   // Bend the support run away from occupied lanes without changing collision radii.
+  const room=p.slot.post?4.1:7 // a man who was put there stays closer to his place
   for(const q of mates){
    const sep=dist(q,p)
-   if(sep<4.1&&sep>.02){
-    const weight=(4.1-sep)*1.35/sep
+   if(sep<room&&sep>.02){
+    const weight=(room-sep)*1.35/sep
     tx+=(p.x-q.x)*weight;ty+=(p.y-q.y)*weight
    }
   }
@@ -7223,7 +7245,7 @@ take(p);return}continue}
    if(best){group.splice(group.indexOf(best.p),1);group.unshift(best.p);if(lowOf(best.q)<14||dist(best.q,B)<5)a.cover=best.q.id}
   }
   a.cover0=a.cover
-  a.presser=group[0]?.id;assignShape(s,group);organizeMid(s,group);specialistShape(s,group);coachSpacing(s,group);siege(s,group);keepZones(s,group);holdPosts(s,group)
+  a.presser=group[0]?.id;assignShape(s,group);organizeMid(s,group);specialistShape(s,group);coachSpacing(s,group);siege(s,group);keepZones(s,group);stepOut(s,group);holdPosts(s,group);runOn(s,group)
  }
  // Whoever has just landed goes first, so nobody stops him before he has done what his card showed.
  for(let p of [...P].sort((a,b)=>(t-b.born<3)-(t-a.born<3))){
