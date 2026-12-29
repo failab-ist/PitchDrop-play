@@ -4923,7 +4923,7 @@ const recruitment={1:5,2:10,3:11,4:19,5:12,6:20,7:13,8:21,9:14,11:15,13:16,15:17
 const extraRecruit={3:23,5:22,10:24,12:25,14:26}
 const rewardsAt=n=>[recruitment[n],extraRecruit[n]].filter(Number.isInteger)
 const unlockAt=k=>Object.keys({...recruitment,...extraRecruit}).find(n=>rewardsAt(n).includes(k))
-const costParts=[8,4,8,12,16],costGold=[0,30,60,100,150]
+const costParts=[8,4,8,12,16],costGold=[0,50,150,300,500]
 let dev=false,backupPD
 function academyInit(){
  if(profile.academy){
@@ -5030,7 +5030,13 @@ function payMatch(win,first){
 }
 // What the first win on a stage opens besides player parts.
 const giftsAt=n=>[...(n===5?[[27,0,'스위퍼 키퍼']]:[]),...[1,2,3,4,5].filter(i=>coachStage[i]===n&&!(profile.allCoaches&&i<4)).map(i=>['coach'+i,0,managerCards[i][0]+' 감독'])]
-const enemyLevel=n=>1+(n-1)*4/14+(heroic?1:0)
+// The level of each club: the first four matches let anybody through, from the first boss on it takes a trained deck. In the heroic tour everybody is at the top.
+const TOUR_LEVEL=[1,1.2,1.7,2.2,3,2.7,3.1,3.5,3.8,4,4.1,4.4,4.7,4.9,5]
+const enemyLevel=n=>heroic?5:TOUR_LEVEL[n-1]
+// The level of a man on the tour, a keeper has that of his team. Everywhere else nobody has one.
+const tourLevel=(s,k,gk)=>gameType!=='tour'||!stage?0:s?enemyLevel(stage):gk?lineup().reduce((n,j)=>n+club().lv[j],0)/8:club().lv[k]
+// How many levels he is above the other. It moves the odds of a tackle, a cut and a shot, not how fast anybody runs.
+const levelsOver=(p,o)=>(p.lv||0)-(o?.lv||0)
 const recommended=n=>Math.min(5,Math.round(enemyLevel(n)))
 // A player who fits the manager plays like one two levels higher, in every mode and for both teams.
 const FIT=2,fits=(m,k)=>managerCards[m][3].includes(k)
@@ -5144,7 +5150,8 @@ const screens={
 const FEAT={save:n=>'선방 '+n+'번',goal:n=>n+'골',block:n=>'육탄 방어 '+n+'번',steal:n=>'공 탈취 '+n+'번',cut:n=>'가로채기 '+n+'번',link:n=>'연계 '+n+'번'}
 // The choice after a match.
 function afterMatch(){
- return '<div class="go">'+btn('home','홈으로','big blue')+(stage&&summary.win?btn('tour',stage===15?'월드 투어':stage%5?'다음 경기':regions[stage/5]+'으로','big sun'):btn('again',stage?'다시 도전':'한 판 더','big sun'))+'</div>'
+ const train=stage&&!summary.win&&lineup().some(readyK) // beaten on the tour with coins to spend: the deck comes before the way home
+ return '<div class="go">'+(train?btn('deck','선수 강화','big blue'):btn('home','홈으로','big blue'))+(stage&&summary.win?btn('tour',stage===15?'월드 투어':stage%5?'다음 경기':regions[stage/5]+'으로','big sun'):btn('again',stage?'다시 도전':'한 판 더','big sun'))+'</div>'
 }
 const prize=([k,n,name],i)=>'<div class="prize" style="--i:'+i+(typeof k==='number'?';--sig:'+(k===27?'#6cc98a':cardGround(k)):/^feather|\d$/.test(k)?';--sig:'+GOLD:'')+'">'+art(k)+(typeof k==='number'&&k!==27?roleMark(roleOf(k)):'')+(n?'<b>+'+n+'</b>':'')+'<span>'+name+'</span></div>'
 const CITY=['서울','요코하마','상하이','방콕','뭄바이','두바이','이스탄불','모스크바','인터라켄','런던','리스본','라고스','바릴로체','산투스','뉴욕']
@@ -5170,7 +5177,7 @@ const areaMap=m=>'<div class="areas" role="img" aria-label="'+['수비','미드'
 const popups={
  stage(){
   const i=stage,open=i===1||stars()[i-1],got=stars()[i]||0,un=lineup(),mine=un.reduce((a,k)=>a+club().lv[k],0)/un.length,low=mine+.5<recommended(i),[trait,tip]=stageInfo(i)
-  const wins=[...(got||heroic?[]:[...giftsAt(i),...rewardsAt(i).map(k=>[k,8,cards[k][0]])]),['box',1,'박'],['coin',got?55:120,'코인']]
+  const wins=[...(got||heroic?[]:[...giftsAt(i),...rewardsAt(i).map(k=>[k,8,cards[k][0]])]),['box',1,'박'],['coin',got?55:150,'코인']]
   return [rivals[i-1],i%5?'#2e6bff':'#e8392a','<div class="foe">'+img('coach',coachPortrait(stageCoach(i)))+'<div class="grow"><strong>'+trait+'</strong>'+(tip?'<p>'+tip+'</p>':'')+'</div></div>'+
   '<div class="foes" role="img" aria-label="상대 덱 '+clubDeck(i).map(k=>cards[k][0]).join(', ')+'"><b>상대 덱</b>'+clubDeck(i).map(k=>'<span style="--sig:'+cardGround(k)+'">'+img('man',face(k))+'</span>').join('')+'</div>'+
   missions(got)+'<div class="gift" role="img" aria-label="승리 보상 '+wins.map(([k,n,name])=>name+(n>1?' '+n:'')).join(', ')+'"><b>승리 보상</b>'+wins.map(([k,n,name])=>'<span>'+art(k)+'<em>'+(typeof k==='number'?n?'조각 '+n:'골키퍼':k==='coin'?n:k==='box'?name:'감독')+'</em></span>').join('')+'</div>'+
@@ -5204,7 +5211,7 @@ const popups={
  },
  settings(){
   const seg=(key,names)=>'<div class="seg" role="group">'+names.map((s,j)=>'<button data-id="'+key+j+'" aria-pressed="'+(settings[key]===j)+'">'+s+'</button>').join('')+'</div>'
-  return ['설정','#5d7086','<div class="acts">'+btn('audio',sound?'소리 켜짐':'소리 꺼짐',sound?'green':'steel')+(navigator.vibrate&&matchMedia('(pointer:coarse)').matches?btn('buzz',profile.noBuzz?'진동 꺼짐':'진동 켜짐',profile.noBuzz?'steel':'green'):'')+'</div><h3>그래픽</h3><div class="seg" role="group">'+['자동','하급','중급','상급'].map((s,j)=>'<button data-id="gfx'+j+'" aria-pressed="'+(profile.gfx===j)+'">'+s+'</button>').join('')+'</div><canvas id="venuePhoto" width="840" height="452"></canvas><h3>구장</h3>'+seg('ground',grounds)+'<h3>날씨</h3>'+seg('sky',weathers)+'<h3>카메라</h3>'+seg('view',views)+'<p class="keys">1~4 카드 선택, 화살표와 엔터 배치, 스페이스 슈퍼, Esc 일시정지</p>'+(dev?'':'<h3>기록</h3><div class="acts">'+btn('saveOut','파일로 저장','steel')+btn('saveIn','불러오기','steel')+'</div>')+'<details'+(dev?' open':'')+'><summary>개발자 모드</summary><p>빌드 35d866</p><p>테스트 중 기록 저장 안 됨</p>'+btn('studio','선수 스튜디오','steel')+btn('switchDev',dev?'테스트 종료':'테스트 시작','steel')+(dev?'<div class="acts">'+[['fund','코인 +3000'],['shards','공용 +500'],['boxes','박 +3'],['unlock','모두 열기'],['level1','레벨 1'],['level3','레벨 3'],['level5','레벨 5']].map(([i,s])=>btn(i,s,'steel')).join('')+'</div>':'')+'</details>']
+  return ['설정','#5d7086','<div class="acts">'+btn('audio',sound?'소리 켜짐':'소리 꺼짐',sound?'green':'steel')+(navigator.vibrate&&matchMedia('(pointer:coarse)').matches?btn('buzz',profile.noBuzz?'진동 꺼짐':'진동 켜짐',profile.noBuzz?'steel':'green'):'')+'</div><h3>그래픽</h3><div class="seg" role="group">'+['자동','하급','중급','상급'].map((s,j)=>'<button data-id="gfx'+j+'" aria-pressed="'+(profile.gfx===j)+'">'+s+'</button>').join('')+'</div><canvas id="venuePhoto" width="840" height="452"></canvas><h3>구장</h3>'+seg('ground',grounds)+'<h3>날씨</h3>'+seg('sky',weathers)+'<h3>카메라</h3>'+seg('view',views)+'<p class="keys">1~4 카드 선택, 화살표와 엔터 배치, 스페이스 슈퍼, Esc 일시정지</p>'+(dev?'':'<h3>기록</h3><div class="acts">'+btn('saveOut','파일로 저장','steel')+btn('saveIn','불러오기','steel')+'</div>')+'<details'+(dev?' open':'')+'><summary>개발자 모드</summary><p>빌드 8815b1</p><p>테스트 중 기록 저장 안 됨</p>'+btn('studio','선수 스튜디오','steel')+btn('switchDev',dev?'테스트 종료':'테스트 시작','steel')+(dev?'<div class="acts">'+[['fund','코인 +3000'],['shards','공용 +500'],['boxes','박 +3'],['unlock','모두 열기'],['level1','레벨 1'],['level3','레벨 3'],['level5','레벨 5']].map(([i,s])=>btn(i,s,'steel')).join('')+'</div>':'')+'</details>']
  }
 }
 // First days: the coach names the next thing to do and a ring marks where. What to say follows from the save, so quitting halfway loses nothing.
@@ -5381,7 +5388,7 @@ function settle(){
  const first=win&&stage&&!stars()[stage]
  if(stage&&win){
   star=1|starAims(stage).reduce((v,a,i)=>v|(AIMS[a][1]()>=AIMS[a][2]?2<<i:0),0)
-  const more=bits(star&~(stars()[stage]||0))*4;if(more){profile.cloth+=more;extra.push(['cloth',more,'옷감'])}
+  const more=bits(star&~(stars()[stage]||0));if(more){profile.cloth+=more*4;club().gold+=more*30;extra.push(['cloth',more*4,'옷감'],['coin',more*30,'코인'])}
   stars()[stage]=(stars()[stage]||0)|star
   if(!heroic)ZONE_GEM.forEach((n,z)=>{if(zoneStars(z)>=ZONE_GOAL&&!profile.claims.includes(n)){profile.claims.push(n);profile.boxes++;profile.gems+=n;gems.push(['gem',n,'젬'])}})
   if(first&&stage===15&&!heroic)rare.push(['crown',0,'영웅 난이도'])
@@ -6203,7 +6210,7 @@ function spawn(s,k,x,y,gk=false){
  if(!gk&&field(s).length>=4)remove(goer(s))
  const sweeper=gk&&(s===0?profile.keeper===1:[8,12,14,15].includes(stage))
  const boost=training(s,k,gk)
- let p={id:serial++,s,k,x,y,gk,sweeper,boost,life:gk?Infinity:Math.round(cards[k][2]*(k===4?47:67)*(1+boost*.035)),born:t,cd:0,stun:0,buff:0,step:0,pass:0,dx:0,dy:0,avoid:new Set()};p.log=medals.find(m=>m.s===s&&m.k===(gk?(sweeper?27:8):k))
+ let p={id:serial++,s,k,x,y,gk,sweeper,boost,lv:tourLevel(s,k,gk),life:gk?Infinity:Math.round(cards[k][2]*(k===4?47:67)*(1+boost*.035)),born:t,cd:0,stun:0,buff:0,step:0,pass:0,dx:0,dy:0,avoid:new Set()};p.log=medals.find(m=>m.s===s&&m.k===(gk?(sweeper?27:8):k))
  if(!p.log){p.log={s,k:gk?(sweeper?27:8):k,goals:0,tackles:0,stops:0,passes:0};medals.push(p.log)}
  p.homeWing=x<12?-1:1;p.variant=k===4&&x>12?1:0;P.push(p);return p
 }
@@ -6544,7 +6551,8 @@ function kick(p,x,y,v,type,receiver,route){
  B.special=special
  const skill=shot?shotSkill(p):0
  // The keeper sees a shot coming. A free man surprises him three times in five, from more than 10 m one time in three unless the shot is his special. With somebody at him only the shot a finisher is known for does, three times in ten.
- B.late=B.free===2?B.gift===p.s||rnd()<(d>10&&!special?.35:.6)+(skill-76)*.006:['header','banana','rocket'].includes(special)&&rnd()<.3
+ const over=shot?.125*levelsOver(p,P.find(q=>q.gk&&q.s!==p.s)):0
+ B.late=B.free===2?B.gift===p.s||rnd()<(d>10&&!special?.35:.6)+(skill-76)*.006+over:['header','banana','rocket'].includes(special)&&rnd()<.3+over
  if(B.late&&B.gift===p.s)P.find(q=>q.gk&&q.s!==p.s).cd=t+99 // the one attack of firstBall()
  if(shot){v=Math.min(26.6,v*(1+.04*p.boost+(soccerProfile(p).shotPower-74)*.0022));const dirErr=(p.yaw==null?0:Math.sin(Math.atan2(x-B.x,y-B.y)-p.yaw)); x=cl(x-dir(p.s)*dirErr*(80-skill)*.009,7.5,16.5);d=Math.hypot(x-B.x,y-B.y)||1}
  const l=type==='cross'?(route==='lob'?cl(d/(14.8+(soccerProfile(p).longPass-72)*.032),.78,1.34):cl(d/(15+(soccerProfile(p).crossing-72)*.05),.76,1.34)):d/(type==='long'&&!p.gk?v*(1+(soccerProfile(p).longPass-78)*.002):v)
@@ -6933,7 +6941,7 @@ const guard=(o,slide)=>{const r=soccerProfile(o);return slide?r.balance-74:r.dri
 function duel(p,o,slide,b){
  const a=teams[p.s],own=soccerProfile(p),gap=dist(p,o)||1,front=cl((p.y-o.y)*dir(o.s)/gap,-1,1)
  return cl((slide?.22+(own.sliding-40)*.0095-.12*(1-front)/2:.1+(own.standing-40)*.0095-.12*(1-Math.max(0,front)))
-  +.03*(p.boost-o.boost)-guard(o,slide)*.0026+(o.stun>t||o.clung>t?.3:0)+(fresh(p)?.18+(own.standing-40)*.0045:0)-(linked(o)?.3:0)+(a.manager===4&&b<18?.1:0)+(a.call>t&&a.g===0?.2:0),.06,.95)
+  +.03*(p.boost-o.boost)+.11*levelsOver(p,o)-guard(o,slide)*.0026+(o.stun>t||o.clung>t?.3:0)+(fresh(p)?.18+(own.standing-40)*.0045:0)-(linked(o)?.3:0)+(a.manager===4&&b<18?.1:0)+(a.call>t&&a.g===0?.2:0),.06,.95)
 }
 // He slides only where it gets to the man, never from the front (there he stays up and shuts the way), and as the last one only close to goal.
 // Whoever has a tackle of his own ready waits for that.
@@ -7194,7 +7202,7 @@ function score(s){
 }
 function finish(){mode='end';menuAt=-1;settle();drag=null;selected=-1;chat=false}
 // A pass of theirs rolls by within his reach. Whether he gets a foot to it is drawn once for each pass: his 가로채기 rating counts, and so does the time he had to see it come. A slow ball or one that has arrived is anybody's.
-const readOdds=(p,b)=>cl(.2+(soccerProfile(p).interceptions-40)*.0115,.15,.9)*(t-b.fly<12?.6:1)
+const readOdds=(p,b)=>cl(.2+(soccerProfile(p).interceptions-40)*.0115+.09*levelsOver(p,b.last),.15,.9)*(t-b.fly<12?.6:1)
 function reads(p,b){
  if(p.rush>t||b.last?.s!==1-p.s||b.type!=='pass'||fresh(p)||!(b.travel>0)||Math.hypot(b.vx,b.vy)<5)return false
  if(p.missFly===b.fly)return true
